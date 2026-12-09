@@ -213,15 +213,17 @@ describe("GrammarSelector", () => {
       spyOn(lumine.grammars, "getGrammars").and.returnValue([jsGrammar, textGrammar]);
       const view = await getGrammarView(editor);
       const scroller = view.getElement().querySelector("ol.list-group");
+      const separator = () => view.getElement().querySelector(".select-list-separator");
       scroller.style.maxHeight = "30px";
       await conditionPromise(() => view.getDisplayedItems()[1] === jsGrammar);
+      // The list model changes before the viewport's DOM is rendered.
+      await conditionPromise(separator, "the overflow separator to render");
 
-      expect(view.getElement().querySelector(".select-list-separator")).not.toBeNull();
       expectGrammarSelection(view, "JavaScript", true);
       scroller.style.maxHeight = "1000px";
       await conditionPromise(() => view.getDisplayedItems()[1] === lumine.grammars.nullGrammar);
+      await conditionPromise(() => !separator(), "the overflow separator to be removed");
 
-      expect(view.getElement().querySelector(".select-list-separator")).toBeNull();
       expectGrammarSelection(view, "JavaScript", true);
       expect(view.getSelectedItem().id).toBe("auto-detect");
     });
@@ -230,6 +232,10 @@ describe("GrammarSelector", () => {
       const view = await getGrammarView(editor);
       view.getElement().querySelector("ol.list-group").style.maxHeight = "20px";
       await conditionPromise(() => view.getDisplayedItems()[1] === editor.getGrammar());
+      await conditionPromise(
+        () => view.getElement().querySelector(".select-list-separator"),
+        "the overflow separator to render",
+      );
       const displayedItems = view.getDisplayedItems();
 
       expect(displayedItems[0].name).toBe("Auto Detect");
