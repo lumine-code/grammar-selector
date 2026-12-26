@@ -80,10 +80,7 @@ describe("grammar-selector status action menu", () => {
     lumine.contextMenu.templateForElement(element);
     assert.equal(dispatch.mock.callCount(), 0);
     element.click();
-    assert.deepEqual(
-      dispatch.mock.calls.map((call) => call.arguments),
-      [[element, "grammar-selector:show"]],
-    );
+    assert.deepEqual(globalThis.callArgs(dispatch), [[element, "grammar-selector:show"]]);
   });
 
   it("retires the tile click handler and its menu on deactivation", async (t) => {

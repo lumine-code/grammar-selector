@@ -1,6 +1,5 @@
 const { describe, beforeEach, it } = require("node:test");
 const assert = require("node:assert/strict");
-const { isDeepStrictEqual } = require("node:util");
 const path = require("path");
 
 describe("GrammarSelector", () => {
@@ -446,11 +445,7 @@ describe("GrammarSelector", () => {
       it("shows the grammar selector modal", (t) => {
         const dispatch = t.mock.method(lumine.commands, "dispatch");
         grammarStatus.click();
-        assert.ok(
-          dispatch.mock.calls.some((call) =>
-            isDeepStrictEqual(call.arguments, [grammarStatus, "grammar-selector:show"]),
-          ),
-        );
+        globalThis.assertCalledWith(dispatch, grammarStatus, "grammar-selector:show");
       }));
 
     describe("when the package is deactivated", () => {

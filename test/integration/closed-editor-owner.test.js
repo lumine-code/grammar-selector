@@ -41,7 +41,7 @@ describe("Grammar picker editor ownership", () => {
       .getModalPanels()
       .some((panel) => panel.isVisible() && panel.getItem() === list);
 
-  it("dismisses the picker when its original editor is destroyed", async () => {
+  it("dismisses the picker when its original editor is destroyed", () => {
     const buffer = editor.getBuffer();
     editor.destroy();
     assert.equal(buffer.isDestroyed(), true);
