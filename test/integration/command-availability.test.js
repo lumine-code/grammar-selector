@@ -1,8 +1,9 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("Grammar Selector command availability", () => {
   let fragment, item, activeFragment;
   beforeEach(async () => {
-    jasmine.useRealClock();
-    jasmine.attachToDOM(lumine.workspace.getElement());
+    globalThis.attachToDOM(lumine.workspace.getElement());
     await lumine.packages.activatePackage("grammar-selector");
   });
   afterEach(async () => {
@@ -11,12 +12,13 @@ describe("Grammar Selector command availability", () => {
     fragment?.destroy();
     item = fragment = null;
   });
-  it("declines an empty workspace without constructing or listing grammars", () => {
-    spyOn(lumine.grammars, "getGrammars").and.callThrough();
-    expect(
+  it("declines an empty workspace without constructing or listing grammars", (t) => {
+    t.mock.method(lumine.grammars, "getGrammars");
+    assert.equal(
       lumine.commands.canDispatch(lumine.workspace.getElement(), "grammar-selector:show"),
-    ).toBe(false);
-    expect(lumine.grammars.getGrammars).not.toHaveBeenCalled();
+      false,
+    );
+    assert.equal(lumine.grammars.getGrammars.mock.callCount(), 0);
   });
   it("honors the composite item's inactive fragment protocol even for a direct dormant editor target", () => {
     fragment = lumine.workspace.buildTextEditor();
@@ -29,9 +31,9 @@ describe("Grammar Selector command availability", () => {
       getActiveEmbeddedTextEditor: () => activeFragment,
     };
     lumine.workspace.getCenter().getActivePane().activateItem(item);
-    expect(lumine.workspace.resolveCommandContext(fragment.element).embeddedEditor).toBe(fragment);
-    expect(lumine.commands.canDispatch(fragment.element, "grammar-selector:show")).toBe(false);
+    assert.equal(lumine.workspace.resolveCommandContext(fragment.element).embeddedEditor, fragment);
+    assert.equal(lumine.commands.canDispatch(fragment.element, "grammar-selector:show"), false);
     activeFragment = fragment;
-    expect(lumine.commands.canDispatch(fragment.element, "grammar-selector:show")).toBe(true);
+    assert.equal(lumine.commands.canDispatch(fragment.element, "grammar-selector:show"), true);
   });
 });

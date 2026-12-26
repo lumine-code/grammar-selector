@@ -1,14 +1,15 @@
-beforeEach(() => {
+const { beforeEach, describe, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
+beforeEach((t) => {
   for (const method of ["openExternal", "openPath", "showItemInFolder", "openApplication"])
-    spyOn(lumine.shell, method).and.resolveTo();
-  spyOn(lumine.application, "openWindow").and.resolveTo();
+    t.mock.method(lumine.shell, method, async () => {});
+  t.mock.method(lumine.application, "openWindow", async () => {});
 });
 
 describe("Grammar picker editor ownership", () => {
   let editor, other, list;
   beforeEach(async () => {
-    jasmine.useRealClock();
-    jasmine.attachToDOM(lumine.workspace.getElement());
+    globalThis.attachToDOM(lumine.workspace.getElement());
     if (lumine.packages.isPackageLoaded("grammar-selector"))
       await lumine.packages.unloadPackage("grammar-selector");
     await lumine.packages.activatePackage("grammar-selector");
@@ -21,7 +22,7 @@ describe("Grammar picker editor ownership", () => {
       lumine.workspace.getModalPanels().some((item) => item.isVisible()),
     );
     const panel = lumine.workspace.getModalPanels().find((item) => item.isVisible());
-    expect(panel).toBeDefined();
+    assert.notEqual(panel, undefined);
     list = panel.getItem();
     await list.selectItemById("auto-detect");
   });
@@ -43,35 +44,35 @@ describe("Grammar picker editor ownership", () => {
   it("dismisses the picker when its original editor is destroyed", async () => {
     const buffer = editor.getBuffer();
     editor.destroy();
-    expect(buffer.isDestroyed()).toBe(true);
-    expect(visible()).toBe(false);
-    expect(other.isDestroyed()).toBe(false);
+    assert.equal(buffer.isDestroyed(), true);
+    assert.equal(visible(), false);
+    assert.equal(other.isDestroyed(), false);
   });
 
   it("assigns automatic grammar and closes for a live original editor", async () => {
-    expect(visible()).toBe(true);
+    assert.equal(visible(), true);
     await list.confirmSelection();
-    expect(editor.isDestroyed()).toBe(false);
-    expect(visible()).toBe(false);
-    expect(lumine.grammars.getAssignedLanguageId(editor.getBuffer())).toBeUndefined();
+    assert.equal(editor.isDestroyed(), false);
+    assert.equal(visible(), false);
+    assert.equal(lumine.grammars.getAssignedLanguageId(editor.getBuffer()), undefined);
   });
 
   it("applies repeated choices to its opening editor and releases it on dismissal", async () => {
     await list.runAction("select-list:toggle-keep-open");
     await list.selectItemById("text.plain");
     await list.confirmSelection();
-    expect(visible()).toBe(true);
-    expect(lumine.grammars.getAssignedLanguageId(editor.getBuffer())).toBe("text.plain");
-    expect(list.getElement().querySelector("li.active").dataset.grammar).toBe("Plain Text");
+    assert.equal(visible(), true);
+    assert.equal(lumine.grammars.getAssignedLanguageId(editor.getBuffer()), "text.plain");
+    assert.equal(list.getElement().querySelector("li.active").dataset.grammar, "Plain Text");
 
     await list.selectItemById("auto-detect");
     await list.confirmSelection();
-    expect(visible()).toBe(true);
-    expect(lumine.grammars.getAssignedLanguageId(editor.getBuffer())).toBeUndefined();
-    expect(lumine.grammars.getAssignedLanguageId(other.getBuffer())).toBeUndefined();
-    expect(list.getElement().querySelector("li.active").dataset.grammar).toBe("Auto Detect");
+    assert.equal(visible(), true);
+    assert.equal(lumine.grammars.getAssignedLanguageId(editor.getBuffer()), undefined);
+    assert.equal(lumine.grammars.getAssignedLanguageId(other.getBuffer()), undefined);
+    assert.equal(list.getElement().querySelector("li.active").dataset.grammar, "Auto Detect");
 
     editor.destroy();
-    expect(visible()).toBe(false);
+    assert.equal(visible(), false);
   });
 });

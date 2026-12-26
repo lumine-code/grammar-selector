@@ -1,7 +1,8 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("grammar-selector presentation contexts", () => {
   beforeEach(async () => {
-    jasmine.useRealClock();
-    jasmine.attachToDOM(lumine.workspace.getElement());
+    globalThis.attachToDOM(lumine.workspace.getElement());
     await lumine.packages.activatePackage("status-bar");
     await lumine.packages.activatePackage("grammar-selector");
   });
@@ -19,8 +20,9 @@ describe("grammar-selector presentation contexts", () => {
     await conditionPromise(() => main.getElement().querySelector(".grammar-selector"));
     await lumine.commands.dispatch(extra.getElement(), "grammar-selector:show");
     await conditionPromise(() => extra.getElement().querySelector(".grammar-selector"));
-    expect(main.getElement().querySelector(".grammar-selector")).not.toBeNull();
-    expect(extra.getElement().querySelector(".grammar-selector").ownerDocument).toBe(
+    assert.notEqual(main.getElement().querySelector(".grammar-selector"), null);
+    assert.equal(
+      extra.getElement().querySelector(".grammar-selector").ownerDocument,
       extra.getDocument(),
     );
   });
