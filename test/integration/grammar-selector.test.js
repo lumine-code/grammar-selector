@@ -25,6 +25,24 @@ describe("GrammarSelector", () => {
     assert.equal(editor.getGrammar(), jsGrammar);
   });
 
+  it("cancels a second toggle before the first grammar list has been rendered", async (t) => {
+    const pkg = lumine.packages.getActivePackage("grammar-selector");
+    const View = require(path.join(pkg.path, "lib/grammar-list-view.js"));
+    const view = new View();
+    const pending = Promise.withResolvers();
+    t.after(() => view.destroy());
+    const update = t.mock.method(view.selectList, "update", () => pending.promise);
+    const show = t.mock.method(view.selectListHost, "show", async () => {});
+    const event = { context: { documentItem: editor, embeddedEditor: editor } };
+    const first = view.toggle(event);
+    const second = view.toggle(event);
+    pending.resolve();
+    await Promise.all([first, second]);
+    assert.equal(update.mock.callCount(), 1);
+    assert.equal(show.mock.callCount(), 0);
+    assert.ok(view.editor == null);
+  });
+
   describe("when grammar-selector:show is triggered", () =>
     it("displays a list of all the available grammars", async (t) => {
       const grammars = lumine.grammars.getGrammars();
